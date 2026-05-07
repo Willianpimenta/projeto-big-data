@@ -1,0 +1,27 @@
+Arquivo usado: listings.csv
+
+Resumo dos dados
+----------------
+Total de anúncios analisados: 38670
+Preço médio (R$): 717.54
+Preço mediano (R$): 317.00
+
+Bairros com maior preço médio (top 10)
+- Estácio: R$ 7003.15
+- Joá: R$ 6878.13
+- São Conrado: R$ 3000.92
+- Anchieta: R$ 2531.00
+- Itanhangá: R$ 2528.75
+- Coelho Neto: R$ 1947.17
+- Santíssimo: R$ 1788.43
+- Zumbi: R$ 1323.00
+- Curicica: R$ 1280.99
+- Cosme Velho: R$ 1268.44
+
+Relação entre preço e avaliação
+--------------------------------
+Correlação entre preço e reviews_per_month: -0.05
+
+Conclusões principais
+---------------------
+Veja os gráficos salvos na pasta output e as tabelas geradas no notebook.
