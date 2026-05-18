@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Análise Airbnb RJ — Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #09051a; color: #d8d0f0; font-family: 'Segoe UI', Arial, sans-serif; min-height: 100vh; }
+    header { background: linear-gradient(135deg, #12082a 0%, #1a0a35 100%); border-bottom: 1px solid rgba(138,99,255,0.25); padding: 36px 48px; }
+    header h1 { color: #fff; font-size: 2rem; font-weight: 700; }
+    header h1 span { color: #8a63ff; }
+    header p { color: #9a89c0; margin-top: 8px; font-size: 0.95rem; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 32px 48px; }
+    .kpi-row { display: flex; gap: 16px; padding: 28px 0 8px; flex-wrap: wrap; }
+    .kpi-card { background: rgba(138,99,255,0.07); border: 1px solid rgba(138,99,255,0.18); border-radius: 12px; padding: 20px 24px; flex: 1; min-width: 150px; }
+    .kpi-label { color: #8a7ab0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+    .kpi-value { color: #7ef6c7; font-size: 1.7rem; font-weight: 800; }
+    .kpi-value.small { font-size: 1.1rem; }
+    .section { margin-top: 36px; }
+    .section-title { color: #8a63ff; font-size: 0.9rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; border-bottom: 1px solid rgba(138,99,255,0.15); padding-bottom: 10px; margin-bottom: 20px; }
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .chart-box { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; overflow: hidden; }
+    .chart-box.wide { grid-column: span 2; }
+    .chart-box img { width: 100%; display: block; }
+    .chart-caption { padding: 10px 16px; font-size: 0.8rem; color: #7a6a9a; border-top: 1px solid rgba(255,255,255,0.04); }
+    table { width: 100%; border-collapse: collapse; }
+    thead th { background: rgba(138,99,255,0.1); color: #a090d0; padding: 12px 16px; text-align: left; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    tbody tr { border-bottom: 1px solid rgba(255,255,255,0.04); }
+    tbody tr:hover { background: rgba(138,99,255,0.05); }
+    tbody td { padding: 12px 16px; color: #c8c0e0; font-size: 0.95rem; }
+    .rank { color: #5a4a78; font-weight: 700; width: 40px; }
+    .price-val { color: #7ef6c7; font-weight: 700; }
+    .note { background: rgba(138,99,255,0.06); border-left: 3px solid rgba(138,99,255,0.4); border-radius: 0 8px 8px 0; padding: 14px 18px; margin-top: 16px; font-size: 0.88rem; color: #a090c8; line-height: 1.6; }
+    .conclusao-item { display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.95rem; line-height: 1.6; color: #c8c0e0; }
+    .conclusao-item:last-child { border-bottom: none; }
+    .bullet { color: #8a63ff; font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+    .conclusoes-box { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; overflow: hidden; }
+    footer { text-align: center; padding: 24px; color: #4a3a68; font-size: 0.8rem; border-top: 1px solid rgba(255,255,255,0.04); margin-top: 48px; }
+    @media (max-width: 700px) {
+      header { padding: 24px; }
+      .container { padding: 0 16px 32px; }
+      .charts-grid { grid-template-columns: 1fr; }
+      .chart-box.wide { grid-column: span 1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Análise de Dados <span>Airbnb</span> — Rio de Janeiro</h1>
+    <p>Projeto Big Data &nbsp;•&nbsp; Análise exploratória de anúncios &nbsp;•&nbsp; Arquivo: listings.csv</p>
+  </header>
+
+  <div class="container">
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">Total de anúncios</div>
+        <div class="kpi-value">38.670</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Preço médio</div>
+        <div class="kpi-value">R$ 717,54</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Preço mediano</div>
+        <div class="kpi-value">R$ 317,00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Bairros no top 10</div>
+        <div class="kpi-value">10</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Distribuição de Preços</div>
+      <div class="charts-grid">
+        <div class="chart-box wide"><img src="output/histograma_precos.png" alt="Histograma de preços"><div class="chart-caption">Distribuição de preços até o 99º percentil — valores extremos removidos para melhor visualização</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Análise por Bairro e Tipo de Acomodação</div>
+      <div class="charts-grid">
+        <div class="chart-box"><img src="output/top10_bairros_preco.png" alt="Top 10 por preço"><div class="chart-caption">Bairros com maior preço médio por anúncio</div></div>
+        
+      <div class="chart-box">
+        <img src="output/top10_bairros_counts.png" alt="Top 10 bairros por número de anúncios">
+        <div class="chart-caption">Top 10 bairros por número de anúncios</div>
+      </div>
+      <div class="chart-box">
+        <img src="output/preco_por_room_type.png" alt="Preço médio por tipo de acomodação">
+        <div class="chart-caption">Preço médio por tipo de acomodação</div>
+      </div>
+      <div class="chart-box">
+        <img src="output/preco_vs_avaliacao.png" alt="Relação entre preço e avaliação">
+        <div class="chart-caption">Relação entre preço e avaliação</div>
+      </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Top 10 Bairros — Preço Médio</div>
+      <table>
+        <thead>
+          <tr><th class="rank">#</th><th>Bairro</th><th>Preço médio</th></tr>
+        </thead>
+        <tbody>
+                    <tr><td class="rank">1</td><td>Estácio</td><td class="price-val">R$ 7.003,15</td></tr>
+          <tr><td class="rank">2</td><td>Joá</td><td class="price-val">R$ 6.878,13</td></tr>
+          <tr><td class="rank">3</td><td>São Conrado</td><td class="price-val">R$ 3.000,92</td></tr>
+          <tr><td class="rank">4</td><td>Anchieta</td><td class="price-val">R$ 2.531,00</td></tr>
+          <tr><td class="rank">5</td><td>Itanhangá</td><td class="price-val">R$ 2.528,75</td></tr>
+          <tr><td class="rank">6</td><td>Coelho Neto</td><td class="price-val">R$ 1.947,17</td></tr>
+          <tr><td class="rank">7</td><td>Santíssimo</td><td class="price-val">R$ 1.788,43</td></tr>
+          <tr><td class="rank">8</td><td>Zumbi</td><td class="price-val">R$ 1.323,00</td></tr>
+          <tr><td class="rank">9</td><td>Curicica</td><td class="price-val">R$ 1.280,99</td></tr>
+          <tr><td class="rank">10</td><td>Cosme Velho</td><td class="price-val">R$ 1.268,44</td></tr>
+
+        </tbody>
+      </table>
+      <div class="note">Correlação entre preço e reviews_per_month (proxy): <strong>-0,05</strong> — pouca correlação entre preço e avaliação.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Conclusões</div>
+      <div class="conclusoes-box">
+      <div class="conclusao-item"><span class="bullet">&#8227;</span><span>O bairro <strong>Estácio</strong> tem o maior preço médio do dataset: <strong>R$ 7.003,15</strong>, aproximadamente <strong>876%</strong> acima da média geral de R$ 717,54.</span></div>
+      <div class="conclusao-item"><span class="bullet">&#8227;</span><span>O bairro com mais anúncios é <strong>Copacabana</strong>, com <strong>12.073</strong> listagens — indicando alta concentração de oferta nessa região.</span></div>
+      <div class="conclusao-item"><span class="bullet">&#8227;</span><span>Quanto ao tipo de acomodação, <strong>Entire home/apt</strong> tem o maior preço médio, enquanto <strong>Shared room</strong> é a opção mais acessível.</span></div>
+      <div class="conclusao-item"><span class="bullet">&#8227;</span><span>A diferença entre preço médio (R$ 717,54) e mediano (R$ 317,00) é de R$ 400,54 — sinal de que outliers (imóveis muito caros) puxam a média para cima. A mediana representa melhor o preço típico dos anúncios.</span></div>
+      <div class="conclusao-item"><span class="bullet">&#8227;</span><span>A correlação entre preço e avaliações foi de <strong>-0,05</strong>, mostrando que preço alto não garante mais avaliações — outros fatores como localização e disponibilidade têm mais peso.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Projeto Big Data — Análise Airbnb Rio de Janeiro &nbsp;•&nbsp; Gerado por analysis_airbnb.py
+  </footer>
+</body>
+</html>

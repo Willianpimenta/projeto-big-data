@@ -20,8 +20,11 @@ Bairros com maior preço médio (top 10)
 
 Relação entre preço e avaliação
 --------------------------------
-Correlação entre preço e reviews_per_month: -0.05
+Usamos 'reviews_per_month' como aproximação para avaliação. Correlação obtida: -0.05
+Nota: 'reviews_per_month' é uma medida indireta de avaliação — trate este resultado com cautela.
 
 Conclusões principais
 ---------------------
-Veja os gráficos salvos na pasta output e as tabelas geradas no notebook.
+Há variação significativa de preços entre bairros; alguns bairros apresentam preços médios muito superiores à média geral.
+A localização parece ser um fator relevante para o preço do anúncio.
+Para decisões de investimento, recomenda-se complementar esta análise com número de avaliações, tipo de imóvel e disponibilidade.

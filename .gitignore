@@ -1,0 +1,15 @@
+# Ambiente virtual Python - nunca sobe para o git
+venv/
+.env
+
+# Cache do Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Arquivos do macOS - gerados automaticamente pelo sistema
+.DS_Store
+**/.DS_Store
+
+# Jupyter
+.ipynb_checkpoints/

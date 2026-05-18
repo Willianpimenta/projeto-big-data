@@ -1,26 +1,30 @@
 Projeto: Análise de Dados de Imóveis Airbnb
 
-# Projeto: Análise de Dados de Imóveis (Airbnb)
+# Projeto: Análise de Dados — Airbnb Rio de Janeiro
 
-Descrição
---------
-Este projeto faz uma análise exploratória de um conjunto de anúncios do Airbnb. O objetivo é identificar padrões de preço por bairro, entender a distribuição de preços e investigar a relação entre preço e avaliação quando disponível.
+## Descrição
 
-Objetivo
---------
-Preparar um conjunto de resultados e gráficos claros para apresentação acadêmica, com código simples e reproduzível.
+Análise exploratória de anúncios do Airbnb no Rio de Janeiro. O projeto identifica padrões de preço por bairro, distribui os preços e investiga a relação entre preço e avaliação quando disponível.
 
-Conteúdo do repositório
------------------------
-- `analysis_airbnb.py` — script principal que realiza leitura, limpeza, análise e geração de gráficos.
-- `data/listings.csv` — arquivo de dados (use este como principal). Se não existir, o script usa `data/sample_airbnb.csv`.
-- `output/` — pasta onde os gráficos e o resumo são salvos.
-- `requirements.txt` — dependências (pandas, matplotlib).
- - `apresentacao_airbnb.ipynb` — notebook pronto para apresentação com gráficos e análises.
+## Conteúdo do repositório
 
-Como executar
---------------
-1. Criar e ativar um ambiente virtual (recomendado):
+- `analysis_airbnb.py` — script principal: leitura, limpeza, análise, geração de gráficos e dashboard
+- `apresentacao_airbnb.ipynb` — notebook interativo para apresentação
+- `dashboard.html` — página HTML com os resultados (abrir no navegador)
+- `data/listings.csv` — arquivo de dados (colocar aqui antes de rodar)
+- `output/` — gráficos e resumos gerados pelo script
+- `requirements.txt` — dependências do projeto
+
+## Fonte dos dados
+
+O dataset utilizado é o **Inside Airbnb** (Rio de Janeiro), disponível gratuitamente em:
+[http://insideairbnb.com/get-the-data/](http://insideairbnb.com/get-the-data/)
+
+Baixe o arquivo `listings.csv` referente ao Rio de Janeiro e coloque-o na pasta `data/`.
+
+## Como executar
+
+**1. Criar e ativar o ambiente virtual:**
 
 ```bash
 python3 -m venv venv
@@ -28,51 +32,42 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-2. Coloque o arquivo de dados em `data/listings.csv`.
+**2. Colocar o arquivo de dados:**
 
-3. Execute o script:
+Coloque o arquivo `listings.csv` dentro da pasta `data/`.
+
+**3. Rodar o script:**
 
 ```bash
 python3 analysis_airbnb.py
 ```
 
-4. Os resultados aparecerão na pasta `output/`:
-   - `top10_bairros_preco.png` — barra com os 10 bairros mais caros por preço médio.
-   - `histograma_precos.png` — histograma da distribuição de preços (limitado ao 99º percentil para legibilidade).
-   - `preco_vs_avaliacao.png` — relação preço x avaliação (se a coluna de avaliação existir).
-   - `resumo_analise.txt` — arquivo com principais métricas e conclusões.
-      - `resumo_analise_final.txt` — resumo final em linguagem pronta para apresentação.
+**4. Ver o dashboard:**
 
-   Notebook
-   --------
-   Um notebook interativo foi adicionado: `apresentacao_airbnb.ipynb`.
+Abra o arquivo `dashboard.html` no navegador — ele será atualizado automaticamente toda vez que o script rodar.
 
-   Como abrir o notebook:
-   - No VS Code: abra a pasta do projeto e clique no arquivo `apresentacao_airbnb.ipynb` para abrir no editor de notebooks.
-   - No Jupyter: ative o venv e rode `jupyter notebook` ou `jupyter lab`, depois abra `apresentacao_airbnb.ipynb`.
+## O que é gerado
 
-   Como executar o notebook:
-   1. Ative o ambiente virtual como mostrado acima.
-   2. No VS Code, execute as células sequencialmente (Run Cell). No Jupyter, abra o notebook e clique em "Run" nas células.
-   3. Todos os gráficos serão exibidos inline e também salvos em `output/`.
+Na pasta `output/`:
 
-O que foi analisado
--------------------
-- Leitura e limpeza da coluna `price` (remoção de símbolos e conversão numérica).
-- Cálculo de estatísticas básicas: total de anúncios, preço médio e mediano.
-- Agrupamento por bairro (quando disponível) e listagem dos 10 bairros mais caros.
-- Distribuição de preços com remoção de outliers extremos para melhor visualização.
-- Correlação entre preço e `review_scores_rating` quando esta coluna está presente.
+| Arquivo | Descrição |
+|---|---|
+| `histograma_precos.png` | Distribuição de preços (até 99º percentil) |
+| `top10_bairros_preco.png` | Top 10 bairros por preço médio |
+| `top10_bairros_counts.png` | Top 10 bairros por número de anúncios |
+| `preco_por_room_type.png` | Preço médio por tipo de acomodação |
+| `preco_vs_avaliacao.png` | Relação entre preço e avaliação |
+| `resumo_analise.txt` | Resumo com principais métricas |
+| `resumo_analise_final.txt` | Resumo detalhado para apresentação |
 
-Exemplo de resultados
----------------------
-- Total de anúncios analisados: 38670
-- Preço médio (R$): 717.54
-- Preço mediano (R$): 317.00
-- Top bairros (exemplo): Estácio, Joá, São Conrado, Anchieta, Itanhangá
+## Resultados (última execução)
 
-Notas finais
------------
-- O script foi escrito com foco em clareza e em resultados fáceis de explicar em uma apresentação.
-- Para melhorar a análise, considere filtrar por `room_type` ou remover outliers antes de calcular médias.
-- Se quiser, eu posso gerar um notebook Jupyter com as mesmas etapas para uso em slides.
+- Total de anúncios analisados: **38.670**
+- Preço médio: **R$ 717,54**
+- Preço mediano: **R$ 317,00**
+- Bairros mais caros: Estácio, Joá, São Conrado, Anchieta, Itanhangá
+
+## Notebook
+
+Para abrir no VS Code: clique em `apresentacao_airbnb.ipynb`.
+Para abrir no Jupyter: ative o venv e rode `jupyter notebook`.
