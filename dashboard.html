@@ -4,54 +4,487 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Análise Airbnb RJ — Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: #09051a; color: #d8d0f0; font-family: 'Segoe UI', Arial, sans-serif; min-height: 100vh; }
-    header { background: linear-gradient(135deg, #12082a 0%, #1a0a35 100%); border-bottom: 1px solid rgba(138,99,255,0.25); padding: 36px 48px; }
-    header h1 { color: #fff; font-size: 2rem; font-weight: 700; }
-    header h1 span { color: #8a63ff; }
-    header p { color: #9a89c0; margin-top: 8px; font-size: 0.95rem; }
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 32px 48px; }
-    .kpi-row { display: flex; gap: 16px; padding: 28px 0 8px; flex-wrap: wrap; }
-    .kpi-card { background: rgba(138,99,255,0.07); border: 1px solid rgba(138,99,255,0.18); border-radius: 12px; padding: 20px 24px; flex: 1; min-width: 150px; }
-    .kpi-label { color: #8a7ab0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
-    .kpi-value { color: #7ef6c7; font-size: 1.7rem; font-weight: 800; }
-    .kpi-value.small { font-size: 1.1rem; }
-    .section { margin-top: 36px; }
-    .section-title { color: #8a63ff; font-size: 0.9rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; border-bottom: 1px solid rgba(138,99,255,0.15); padding-bottom: 10px; margin-bottom: 20px; }
-    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    .chart-box { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; overflow: hidden; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:            #06050f;
+      --bg2:           #0d0b1e;
+      --purple:        #7c3aed;
+      --purple-light:  #a78bfa;
+      --purple-dim:    rgba(124,58,237,0.12);
+      --purple-border: rgba(124,58,237,0.22);
+      --teal:          #10b981;
+      --teal-light:    #34d399;
+      --glass:         rgba(255,255,255,0.025);
+      --border:        rgba(255,255,255,0.07);
+      --text-1:        #f0eeff;
+      --text-2:        #9d8fc0;
+      --text-3:        #4e4070;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-1);
+      font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Ambient glow ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 90% 55% at 50% -10%, rgba(124,58,237,0.18) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 35% at 85% 90%,  rgba(16,185,129,0.09) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ══════════════════════════════
+       HEADER
+    ══════════════════════════════ */
+    header {
+      position: relative;
+      padding: 52px 56px 48px;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg,
+        rgba(60,20,130,0.22) 0%,
+        rgba(13,11,30,0.85) 50%,
+        rgba(6,5,15,0.95) 100%);
+    }
+
+    header::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle, rgba(167,139,250,0.12) 1px, transparent 1px);
+      background-size: 28px 28px;
+      -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 100%);
+      mask-image: linear-gradient(to bottom, black 0%, transparent 100%);
+    }
+
+    .header-content { position: relative; z-index: 1; }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(124,58,237,0.12);
+      border: 1px solid rgba(124,58,237,0.28);
+      border-radius: 100px;
+      padding: 5px 14px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--purple-light);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 22px;
+    }
+
+    .badge-dot {
+      width: 6px; height: 6px;
+      background: var(--teal-light);
+      border-radius: 50%;
+      animation: blink 2s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%,100% { opacity: 1; }
+      50%      { opacity: 0.3; }
+    }
+
+    header h1 {
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin-bottom: 18px;
+    }
+
+    header h1 .accent {
+      background: linear-gradient(120deg, #c4b5fd 0%, #7c3aed 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 100px;
+      padding: 5px 13px;
+      font-size: 0.76rem;
+      color: var(--text-2);
+      font-weight: 500;
+    }
+
+    .meta-chip svg {
+      width: 12px; height: 12px;
+      opacity: 0.6;
+      flex-shrink: 0;
+    }
+
+    /* ══════════════════════════════
+       LAYOUT
+    ══════════════════════════════ */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 44px 40px 72px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ══════════════════════════════
+       KPI CARDS
+    ══════════════════════════════ */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 52px;
+    }
+
+    .kpi-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 22px 22px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+      cursor: default;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--purple), var(--purple-light), transparent);
+    }
+
+    .kpi-card::after {
+      content: '';
+      position: absolute;
+      bottom: -30px; right: -30px;
+      width: 90px; height: 90px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124,58,237,0.12) 0%, transparent 70%);
+    }
+
+    .kpi-card:hover {
+      border-color: var(--purple-border);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(124,58,237,0.12);
+    }
+
+    .kpi-label {
+      color: var(--text-3);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 14px;
+    }
+
+    .kpi-value {
+      color: var(--teal-light);
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ══════════════════════════════
+       SECTION HEADER
+    ══════════════════════════════ */
+    .section { margin-bottom: 52px; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-1);
+      white-space: nowrap;
+    }
+
+    .section-divider {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--border), transparent);
+    }
+
+    .section-tag {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--purple-light);
+      background: rgba(124,58,237,0.1);
+      border: 1px solid rgba(124,58,237,0.2);
+      padding: 3px 11px;
+      border-radius: 100px;
+      white-space: nowrap;
+    }
+
+    /* ══════════════════════════════
+       CHART GRID
+    ══════════════════════════════ */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .chart-box {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: border-color 0.25s;
+    }
+
+    .chart-box:hover { border-color: var(--purple-border); }
     .chart-box.wide { grid-column: span 2; }
-    .chart-box img { width: 100%; display: block; }
-    .chart-caption { padding: 10px 16px; font-size: 0.8rem; color: #7a6a9a; border-top: 1px solid rgba(255,255,255,0.04); }
+
+    .chart-box img {
+      width: 100%;
+      display: block;
+    }
+
+    .chart-caption {
+      padding: 11px 16px;
+      font-size: 0.76rem;
+      color: var(--text-3);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chart-caption::before {
+      content: '◈';
+      color: var(--purple-light);
+      font-size: 0.65rem;
+      flex-shrink: 0;
+    }
+
+    /* ══════════════════════════════
+       TABLE
+    ══════════════════════════════ */
+    .table-wrapper {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
     table { width: 100%; border-collapse: collapse; }
-    thead th { background: rgba(138,99,255,0.1); color: #a090d0; padding: 12px 16px; text-align: left; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
-    tbody tr { border-bottom: 1px solid rgba(255,255,255,0.04); }
-    tbody tr:hover { background: rgba(138,99,255,0.05); }
-    tbody td { padding: 12px 16px; color: #c8c0e0; font-size: 0.95rem; }
-    .rank { color: #5a4a78; font-weight: 700; width: 40px; }
-    .price-val { color: #7ef6c7; font-weight: 700; }
-    .note { background: rgba(138,99,255,0.06); border-left: 3px solid rgba(138,99,255,0.4); border-radius: 0 8px 8px 0; padding: 14px 18px; margin-top: 16px; font-size: 0.88rem; color: #a090c8; line-height: 1.6; }
-    .conclusao-item { display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.95rem; line-height: 1.6; color: #c8c0e0; }
+
+    thead th {
+      background: rgba(124,58,237,0.07);
+      color: var(--text-2);
+      padding: 13px 20px;
+      text-align: left;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    tbody tr {
+      border-top: 1px solid rgba(255,255,255,0.033);
+      transition: background 0.18s;
+    }
+
+    tbody tr:hover { background: rgba(124,58,237,0.06); }
+
+    tbody td {
+      padding: 13px 20px;
+      font-size: 0.9rem;
+      color: var(--text-1);
+    }
+
+    .rank {
+      color: var(--text-3);
+      font-weight: 700;
+      font-size: 0.78rem;
+      width: 48px;
+    }
+
+    .rank-top { color: var(--purple-light); }
+
+    .price-val {
+      color: var(--teal-light);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ══════════════════════════════
+       NOTE
+    ══════════════════════════════ */
+    .note {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: rgba(124,58,237,0.05);
+      border: 1px solid rgba(124,58,237,0.14);
+      border-left: 3px solid var(--purple);
+      border-radius: 0 12px 12px 0;
+      padding: 15px 18px;
+      margin-top: 14px;
+      font-size: 0.84rem;
+      color: var(--text-2);
+      line-height: 1.7;
+    }
+
+    .note strong { color: var(--purple-light); }
+
+    /* ══════════════════════════════
+       CONCLUSÕES
+    ══════════════════════════════ */
+    .conclusoes-box {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .conclusao-item {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 18px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.033);
+      transition: background 0.18s;
+    }
+
     .conclusao-item:last-child { border-bottom: none; }
-    .bullet { color: #8a63ff; font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
-    .conclusoes-box { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; overflow: hidden; }
-    footer { text-align: center; padding: 24px; color: #4a3a68; font-size: 0.8rem; border-top: 1px solid rgba(255,255,255,0.04); margin-top: 48px; }
-    @media (max-width: 700px) {
-      header { padding: 24px; }
-      .container { padding: 0 16px 32px; }
+    .conclusao-item:hover { background: rgba(124,58,237,0.04); }
+
+    .bullet-num {
+      min-width: 26px; height: 26px;
+      background: rgba(124,58,237,0.14);
+      border: 1px solid rgba(124,58,237,0.28);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--purple-light);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .conclusao-text {
+      font-size: 0.9rem;
+      line-height: 1.75;
+      color: var(--text-2);
+    }
+
+    .conclusao-text strong { color: var(--text-1); font-weight: 600; }
+
+    /* ══════════════════════════════
+       FOOTER
+    ══════════════════════════════ */
+    footer {
+      text-align: center;
+      padding: 28px;
+      color: var(--text-3);
+      font-size: 0.76rem;
+      border-top: 1px solid var(--border);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ══════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════ */
+    @media (max-width: 900px) {
+      header { padding: 40px 32px; }
+      header h1 { font-size: 2.1rem; }
+      .container { padding: 32px 24px 56px; }
+      .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 32px 20px; }
+      header h1 { font-size: 1.7rem; }
+      .container { padding: 24px 16px 48px; }
+      .kpi-row { grid-template-columns: 1fr 1fr; gap: 10px; }
       .charts-grid { grid-template-columns: 1fr; }
       .chart-box.wide { grid-column: span 1; }
     }
   </style>
 </head>
 <body>
+
   <header>
-    <h1>Análise de Dados <span>Airbnb</span> — Rio de Janeiro</h1>
-    <p>Projeto Big Data &nbsp;•&nbsp; Análise exploratória de anúncios &nbsp;•&nbsp; Arquivo: listings.csv</p>
+    <div class="header-content">
+
+      <div class="header-badge">
+        <span class="badge-dot"></span>
+        Big Data · Projeto de Análise
+      </div>
+
+      <h1>
+        Análise de Dados <span class="accent">Airbnb</span><br>
+        Rio de Janeiro
+      </h1>
+
+      <div class="header-meta">
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          Análise exploratória de anúncios
+        </span>
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          listings.csv
+        </span>
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Python · pandas · matplotlib
+        </span>
+      </div>
+
+    </div>
   </header>
 
   <div class="container">
+
+    <!-- ── KPIs ── -->
     <div class="kpi-row">
       <div class="kpi-card">
         <div class="kpi-label">Total de anúncios</div>
@@ -71,70 +504,119 @@
       </div>
     </div>
 
+    <!-- ── Distribuição de Preços ── -->
     <div class="section">
-      <div class="section-title">Distribuição de Preços</div>
+      <div class="section-head">
+        <span class="section-title">Distribuição de Preços</span>
+        <div class="section-divider"></div>
+        <span class="section-tag">Histograma</span>
+      </div>
       <div class="charts-grid">
-        <div class="chart-box wide"><img src="output/histograma_precos.png" alt="Histograma de preços"><div class="chart-caption">Distribuição de preços até o 99º percentil — valores extremos removidos para melhor visualização</div></div>
+        <div class="chart-box wide">
+          <img src="output/histograma_precos.png" alt="Histograma de preços">
+          <div class="chart-caption">Distribuição de preços até o 99º percentil — valores extremos removidos para melhor visualização</div>
+        </div>
       </div>
     </div>
 
+    <!-- ── Por Bairro e Tipo ── -->
     <div class="section">
-      <div class="section-title">Análise por Bairro e Tipo de Acomodação</div>
+      <div class="section-head">
+        <span class="section-title">Análise por Bairro e Tipo de Acomodação</span>
+        <div class="section-divider"></div>
+        <span class="section-tag">4 gráficos</span>
+      </div>
       <div class="charts-grid">
-        <div class="chart-box"><img src="output/top10_bairros_preco.png" alt="Top 10 por preço"><div class="chart-caption">Bairros com maior preço médio por anúncio</div></div>
-        
-      <div class="chart-box">
-        <img src="output/top10_bairros_counts.png" alt="Top 10 bairros por número de anúncios">
-        <div class="chart-caption">Top 10 bairros por número de anúncios</div>
-      </div>
-      <div class="chart-box">
-        <img src="output/preco_por_room_type.png" alt="Preço médio por tipo de acomodação">
-        <div class="chart-caption">Preço médio por tipo de acomodação</div>
-      </div>
-      <div class="chart-box">
-        <img src="output/preco_vs_avaliacao.png" alt="Relação entre preço e avaliação">
-        <div class="chart-caption">Relação entre preço e avaliação</div>
-      </div>
+        <div class="chart-box">
+          <img src="output/top10_bairros_preco.png" alt="Top 10 por preço">
+          <div class="chart-caption">Bairros com maior preço médio por anúncio</div>
+        </div>
+        <div class="chart-box">
+          <img src="output/top10_bairros_counts.png" alt="Top 10 bairros por número de anúncios">
+          <div class="chart-caption">Top 10 bairros por número de anúncios</div>
+        </div>
+        <div class="chart-box">
+          <img src="output/preco_por_room_type.png" alt="Preço médio por tipo de acomodação">
+          <div class="chart-caption">Preço médio por tipo de acomodação</div>
+        </div>
+        <div class="chart-box">
+          <img src="output/preco_vs_avaliacao.png" alt="Relação entre preço e avaliação">
+          <div class="chart-caption">Relação entre preço e avaliação</div>
+        </div>
       </div>
     </div>
 
+    <!-- ── Ranking ── -->
     <div class="section">
-      <div class="section-title">Top 10 Bairros — Preço Médio</div>
-      <table>
-        <thead>
-          <tr><th class="rank">#</th><th>Bairro</th><th>Preço médio</th></tr>
-        </thead>
-        <tbody>
-                    <tr><td class="rank">1</td><td>Estácio</td><td class="price-val">R$ 7.003,15</td></tr>
-          <tr><td class="rank">2</td><td>Joá</td><td class="price-val">R$ 6.878,13</td></tr>
-          <tr><td class="rank">3</td><td>São Conrado</td><td class="price-val">R$ 3.000,92</td></tr>
-          <tr><td class="rank">4</td><td>Anchieta</td><td class="price-val">R$ 2.531,00</td></tr>
-          <tr><td class="rank">5</td><td>Itanhangá</td><td class="price-val">R$ 2.528,75</td></tr>
-          <tr><td class="rank">6</td><td>Coelho Neto</td><td class="price-val">R$ 1.947,17</td></tr>
-          <tr><td class="rank">7</td><td>Santíssimo</td><td class="price-val">R$ 1.788,43</td></tr>
-          <tr><td class="rank">8</td><td>Zumbi</td><td class="price-val">R$ 1.323,00</td></tr>
-          <tr><td class="rank">9</td><td>Curicica</td><td class="price-val">R$ 1.280,99</td></tr>
-          <tr><td class="rank">10</td><td>Cosme Velho</td><td class="price-val">R$ 1.268,44</td></tr>
-
-        </tbody>
-      </table>
-      <div class="note">Correlação entre preço e reviews_per_month (proxy): <strong>-0,05</strong> — pouca correlação entre preço e avaliação.</div>
+      <div class="section-head">
+        <span class="section-title">Top 10 Bairros — Preço Médio</span>
+        <div class="section-divider"></div>
+        <span class="section-tag">Ranking</span>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th class="rank">#</th>
+              <th>Bairro</th>
+              <th>Preço médio</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="rank rank-top">1</td><td>Estácio</td><td class="price-val">R$ 7.003,15</td></tr>
+            <tr><td class="rank rank-top">2</td><td>Joá</td><td class="price-val">R$ 6.878,13</td></tr>
+            <tr><td class="rank rank-top">3</td><td>São Conrado</td><td class="price-val">R$ 3.000,92</td></tr>
+            <tr><td class="rank">4</td><td>Anchieta</td><td class="price-val">R$ 2.531,00</td></tr>
+            <tr><td class="rank">5</td><td>Itanhangá</td><td class="price-val">R$ 2.528,75</td></tr>
+            <tr><td class="rank">6</td><td>Coelho Neto</td><td class="price-val">R$ 1.947,17</td></tr>
+            <tr><td class="rank">7</td><td>Santíssimo</td><td class="price-val">R$ 1.788,43</td></tr>
+            <tr><td class="rank">8</td><td>Zumbi</td><td class="price-val">R$ 1.323,00</td></tr>
+            <tr><td class="rank">9</td><td>Curicica</td><td class="price-val">R$ 1.280,99</td></tr>
+            <tr><td class="rank">10</td><td>Cosme Velho</td><td class="price-val">R$ 1.268,44</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">
+        Correlação entre preço e reviews_per_month (proxy): <strong>−0,05</strong> — pouca correlação entre preço e avaliação.
+      </div>
     </div>
 
+    <!-- ── Conclusões ── -->
     <div class="section">
-      <div class="section-title">Conclusões</div>
+      <div class="section-head">
+        <span class="section-title">Conclusões</span>
+        <div class="section-divider"></div>
+        <span class="section-tag">5 insights</span>
+      </div>
       <div class="conclusoes-box">
-      <div class="conclusao-item"><span class="bullet">&#8227;</span><span>O bairro <strong>Estácio</strong> tem o maior preço médio do dataset: <strong>R$ 7.003,15</strong>, aproximadamente <strong>876%</strong> acima da média geral de R$ 717,54.</span></div>
-      <div class="conclusao-item"><span class="bullet">&#8227;</span><span>O bairro com mais anúncios é <strong>Copacabana</strong>, com <strong>12.073</strong> listagens — indicando alta concentração de oferta nessa região.</span></div>
-      <div class="conclusao-item"><span class="bullet">&#8227;</span><span>Quanto ao tipo de acomodação, <strong>Entire home/apt</strong> tem o maior preço médio, enquanto <strong>Shared room</strong> é a opção mais acessível.</span></div>
-      <div class="conclusao-item"><span class="bullet">&#8227;</span><span>A diferença entre preço médio (R$ 717,54) e mediano (R$ 317,00) é de R$ 400,54 — sinal de que outliers (imóveis muito caros) puxam a média para cima. A mediana representa melhor o preço típico dos anúncios.</span></div>
-      <div class="conclusao-item"><span class="bullet">&#8227;</span><span>A correlação entre preço e avaliações foi de <strong>-0,05</strong>, mostrando que preço alto não garante mais avaliações — outros fatores como localização e disponibilidade têm mais peso.</span></div>
+        <div class="conclusao-item">
+          <div class="bullet-num">01</div>
+          <div class="conclusao-text">O bairro <strong>Estácio</strong> tem o maior preço médio do dataset: <strong>R$ 7.003,15</strong>, aproximadamente <strong>876%</strong> acima da média geral de R$ 717,54.</div>
+        </div>
+        <div class="conclusao-item">
+          <div class="bullet-num">02</div>
+          <div class="conclusao-text">O bairro com mais anúncios é <strong>Copacabana</strong>, com <strong>12.073</strong> listagens — indicando alta concentração de oferta nessa região.</div>
+        </div>
+        <div class="conclusao-item">
+          <div class="bullet-num">03</div>
+          <div class="conclusao-text">Quanto ao tipo de acomodação, <strong>Entire home/apt</strong> tem o maior preço médio, enquanto <strong>Shared room</strong> é a opção mais acessível.</div>
+        </div>
+        <div class="conclusao-item">
+          <div class="bullet-num">04</div>
+          <div class="conclusao-text">A diferença entre preço médio (R$ 717,54) e mediano (R$ 317,00) é de R$ 400,54 — sinal de que outliers (imóveis muito caros) puxam a média para cima. A mediana representa melhor o preço típico dos anúncios.</div>
+        </div>
+        <div class="conclusao-item">
+          <div class="bullet-num">05</div>
+          <div class="conclusao-text">A correlação entre preço e avaliações foi de <strong>−0,05</strong>, mostrando que preço alto não garante mais avaliações — outros fatores como localização e disponibilidade têm mais peso.</div>
+        </div>
       </div>
     </div>
+
   </div>
 
   <footer>
-    Projeto Big Data — Análise Airbnb Rio de Janeiro &nbsp;•&nbsp; Gerado por analysis_airbnb.py
+    Projeto Big Data &nbsp;·&nbsp; Análise Airbnb Rio de Janeiro &nbsp;·&nbsp; Gerado por analysis_airbnb.py
   </footer>
+
 </body>
 </html>
